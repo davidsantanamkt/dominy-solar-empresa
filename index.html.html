@@ -1,0 +1,99 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { ChevronDown, MessageCircle } from "lucide-react";
+
+export default function Home() {
+  const [contaMensal, setContaMensal] = useState<string>("");
+  const [tarifaKwh, setTarifaKwh] = useState(0.85);
+  const [reducaoSlider, setReducaoSlider] = useState(85);
+  const [formData, setFormData] = useState({ nome: "", whatsapp: "", energia: "" });
+  const [submitMessage, setSubmitMessage] = useState("");
+
+  // Cálculos
+  const contaNumero = contaMensal ? parseFloat(contaMensal) : 0;
+  const economiaMensal = (contaNumero * reducaoSlider) / 100;
+  const economiaAnual = economiaMensal * 12;
+  const payback = economiaAnual > 0 ? (contaNumero * 12) / economiaAnual : 0;
+  const paybackAjustado = Math.max(3, Math.min(5, payback));
+  const roiAnual = payback > 0 ? (100 / payback) : 0;
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Capturar dados do lead
+    const leadData = {
+      nome: formData.nome,
+      whatsapp: formData.whatsapp,
+      energia: formData.energia,
+      data: new Date().toISOString(),
+      economia: ((parseFloat(formData.energia) || 0) * 85) / 100,
+    };
+    
+    // Salvar no localStorage (em produção, seria enviado para um backend/CRM)
+    const leads = JSON.parse(localStorage.getItem("dominy_leads") || "[]");
+    leads.push(leadData);
+    localStorage.setItem("dominy_leads", JSON.stringify(leads));
+    
+    // Mostrar mensagem de sucesso
+    setSubmitMessage("✅ Lead capturado com sucesso! Redirecionando para WhatsApp...");
+    
+    // Redirecionar para WhatsApp com mensagem personalizada
+    setTimeout(() => {
+      const mensagem = `Olá! Meu nome é ${formData.nome}. Minha conta de energia é R$ ${formData.energia}/mês. Gostaria de solicitar uma análise de viabilidade solar.`;
+      window.location.href = `https://wa.me/5511999999999?text=${encodeURIComponent(mensagem)}`;
+    }, 1000);
+  };
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
+      {/* WhatsApp Floating Button with Image */}
+      <a
+        href="https://wa.me/5511999999999?text=Olá! Gostaria de solicitar uma análise de viabilidade solar para minha empresa."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="whatsapp-float fixed bottom-6 right-6 z-40 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center"
+        title="Fale conosco no WhatsApp"
+      >
+        <img
+          src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663029793562/zsflZfpVStWmEMNM.png"
+          alt="WhatsApp"
+          className="w-full h-full object-contain drop-shadow-lg hover:drop-shadow-xl transition-all duration-300"
+        />
+      </a>
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full z-50 bg-gradient-to-b from-slate-950 to-transparent backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="font-bold text-sm sm:text-lg leading-none text-white">DOMINY SOLAR</span>
+          </div>
+          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+            <button onClick={() => scrollToSection("home")} className="text-sm hover:text-amber-400 transition">
+              Home
+            </button>
+            <button onClick={() => scrollToSection("calculadora")} className="text-sm hover:text-amber-400 transition">
+              Calculadora Interativa
+            </button>
+
+            <button onClick={() => scrollToSection("faq")} className="text-sm hover:text-amber-400 transition">
+              Dúvidas
+            </button>
+            <Button className="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold text-sm hover:shadow-lg hover:shadow-amber-500/50 transition-all">
+              Solicitar Análise
+            </Button>
+          </div>
+          <div className="md:hidden">
+            <Button size="sm" className="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-bold hover:shadow-lg hover:shadow-amber-500/50 transition-all">
